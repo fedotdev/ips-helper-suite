@@ -69,6 +69,7 @@ Suite использует следующие документы:
   - `script-workflow\` — анализы бесед по разработке под задачи IPS (инструкция по скриптам Workflow — `README.md`)
   - `from-helpdesk\` — Q&A техподдержки ИНТЕРМЕХ по заявкам `RE-XXXXX` (индекс — `README.md`), исходник — `Zimbra.mhtml` (там же скриншоты)
 - Локальные кейсы IPS-MCP — `references/from-ips-mcp/README.md`: выводы и подтверждающие вызовы из `D:\IPS\IPS-MCP\debug\`. Правила накопления и повторного использования — `shared/mcp.md`, раздел DEBUG MODE.
+- Разобранные проверенные кейсы (Workflow, запись атрибутов, роли) — `references/from-ips-mcp/cases-2026-11.md`.
 
 ## IPS-MCP: доступ к живой базе IPS
 

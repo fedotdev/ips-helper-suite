@@ -20,6 +20,47 @@
 
 ## Быстрый старт
 
+### npm (рекомендуется)
+
+Один шаг и на Windows, и в корне IPS: пакет сам копирует сьют рядом с `IPS-MCP` и обновляет
+`opencode.json` (путь `postinstall` → `scripts/postinstall.mjs`).
+
+```bash
+# из корня IPS (там, где лежит IPS-MCP)
+npm install ips-helper-suite-5
+```
+
+Если автопоиск корня не сработал, укажите IPS-MCP явно:
+
+```bash
+IPS_MCP_PATH=D:\IPS\IPS-MCP npm install ips-helper-suite-5
+```
+
+### PowerShell (офлайн-копия репозитория)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File install-ips-suite.ps1
+```
+
+Корень IPS скрипт определяет по `IPS-MCP` (в самом каталоге и в соседних). Если не нашёл —
+укажите вручную: `-IPSMcpPath 'D:\IPS\IPS-MCP'` (или `-IpsRoot D:\IPS`). Повторная установка
+в существующий каталог — с `-Force`.
+
+Оба способа дают один результат в **`<корень IPS>\ips-helper-suite-5\`**:
+
+```
+D:\IPS\
+├── IPS-MCP\                     # уже в корне, не трогается
+├── ips-helper-suite-5\          # сьют: manuals, references, shared, skills
+└── opencode.json                # skills + MCP ips
+```
+
+Абсолютный корень в `SKILL.md` и `AGENTS.md` при установке заменяется на фактический каталог,
+поэтому сьют работает и вне `D:\parsing\...`. Дочерние скиллы подключаются через `opencode.json → skills`.
+
+Отключить автокопирование при `npm install`: `IPS_SKIP_INSTALL=1`.
+Свой интерпретатор MCP: `IPS_PYTHON`, свой путь к MCP: `IPS_MCP_PATH`.
+
 ### Claude Code
 
 ```bash
@@ -32,16 +73,12 @@
 
 ### Другие платформы
 
-```bash
-git clone <repo-url>
-```
-
 Скопируйте содержимое `skills/ips-system-helper/SKILL.md`, `skills/ips-programmer/SKILL.md`,
 `skills/ips-technologist/SKILL.md` и `skills/ips-workflow/SKILL.md` в конфигурацию вашей платформы.
 
-OpenCode V2 читает четыре локальных каталога через `opencode.json → skills`, а маршрутизатор —
-через `.opencode/skills/ips-helper-suite.md`. Изменения подхватываются автоматически;
-при необходимости используйте `/reload`. Каталоги результатов проверки скиллов не подключаются.
+OpenCode V2 читает четыре локальных каталога через `opencode.json → skills: [ ... ]`, а маршрутизатор —
+через корневой `SKILL.md`. `opencode.json` обновляется установщиком автоматически.
+Изменения подхватываются по релоаду, тестовые каталоги `*-workspace` не попадают в финальную копию.
 
 > [!NOTE]
 > Suite совместим с любыми платформами, поддерживающими стандарт SKILL.md (17+ инструментов).
@@ -61,8 +98,11 @@ ips-helper-suite-5/
 ├── references/               # Проверенные переписки, примеры ответов по ГОСТ
 │   ├── from-perplexity/      # Разборы из Perplexity: хорошие/плохие кейсы помощи
 │   ├── script-workflow/      # Анализы бесед по разработке (скрипты Workflow и др.)
-│   └── from-helpdesk/        # Q&A техподдержки ИНТЕРМЕХ по заявкам RE-XXXXX
+│   ├── from-helpdesk/        # Q&A техподдержки ИНТЕРМЕХ по заявкам RE-XXXXX
+│   └── from-ips-mcp/         # Разобранные кейсы IPS-MCP (индекс + cases-2026-11.md)
 ├── shared/                   # Общие ресурсы
+├── install-ips-suite.ps1     # Установка в корень IPS (Windows)
+├── scripts/postinstall.mjs   # Тот же результат при npm install
 └── skills/
     ├── ips-system-helper/    # Помощник по интерфейсу IPS
     ├── ips-programmer/       # Программист IPS
@@ -140,7 +180,7 @@ python -X utf8 -m unittest discover -s skills/ips-workflow/tests -v
 | Приоритет | Источник | Содержание |
 |-----------|----------|------------|
 | 1 | `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\` | Руководства IPS, транскрипты обучений, примеры скриптов |
-| 2 | `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\references\` | Проверенные переписки, уточнения по ГОСТ, примеры ответов: `from-perplexity\` (разборы Perplexity), `script-workflow\` (разработка под задачи IPS), `from-helpdesk\` (Q&A техподдержки по заявкам RE-XXXXX, скриншоты — только в `Zimbra.mhtml`) |
+| 2 | `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\references\` | Проверенные переписки, уточнения по ГОСТ, примеры ответов: `from-perplexity\` (разборы Perplexity), `script-workflow\` (разработка под задачи IPS), `from-helpdesk\` (Q&A техподдержки по заявкам RE-XXXXX, скриншоты — только в `Zimbra.mhtml`), `from-ips-mcp\` (разобранные кейсы IPS-MCP: `cases-2026-11.md`) |
 | 3 | ГОСТы | Актуальные редакции стандартов ЕСТД/ЕСКД |
 | 4 | Общие знания | Только с пометкой «не подтверждено документами» |
 
