@@ -1,0 +1,25 @@
+{
+  "name": "ips-helper-suite-5",
+  "version": "1.0.0",
+  "description": "Наставник по PLM-системе IPS 9.x: интерфейс, программирование, технология, Workflow",
+  "private": true,
+  "files": [
+    "SKILL.md",
+    "AGENTS.md",
+    "README.md",
+    "manuals",
+    "references",
+    "shared",
+    "skills",
+    "install-ips-suite.ps1",
+    "package.json",
+    "scripts"
+  ],
+  "scripts": {
+    "postinstall": "node scripts/postinstall.mjs",
+    "install-suite": "powershell -ExecutionPolicy Bypass -File install-ips-suite.ps1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
