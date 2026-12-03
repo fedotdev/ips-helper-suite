@@ -1,66 +1,73 @@
 <div align="center">
 
-# IPS Дурдом 5
-> [!WARNING]
-> АЛЬФА ВЕРСИЯ
+# IPS Helper Suite
 
-### Агентное решение для PLM-системы Intermech Professional Solutions 9.x
+### Агентное решение для PLM-системы Intermech Professional Solutions 9.x (IPS)
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
-![Platform](https://img.shields.io/badge/Platform-OpenCode-blue?style=flat-square)
+[https://img.shields.io/badge/Platform-OpenCode-blue?style=flat-square]
+[https://img.shields.io/badge/IPS-9.x-informational?style=flat-square]
+[https://img.shields.io/badge/IPS--MCP-v0.2%20%2F%20v0.3-success?style=flat-square]
 
-Наставник по IPS для конструкторов, технологов и программистов.
-Отвечает на вопросы, помогает с интерфейсом, ЕСТД/ЕСКД, скриптами и настройкой.
+Наставник и рабочий набор инструментов для конструкторов, технологов, программистов и администраторов IPS: интерфейс и ГОСТы ЕСТД/ЕСКД, C#/API, read-only анализ ЕТП, бизнес-процессы Workflow и воспроизводимые Code Mode рецепты.
 
-[Быстрый старт](#быстрый-старт) • [Архитектура](#архитектура) • [Компоненты](#компоненты) • [Источники](#источники)
+[Быстрый старт](#быстрый-старт) • [Компоненты](#компоненты) • [Code Mode и IPS-MCP](#code-mode-и-ips-mcp) • [Структура](#структура-проекта) • [Проверка](#проверка-и-тесты)
 
 </div>
 
----
+> [!WARNING]
+> Проект находится в активной разработке. По умолчанию доступ к живой базе IPS через MCP работает в режиме **только чтения** (`IPS_ENABLE_WRITE=false`).
+
+## Возможности
+
+- **Автоматическая маршрутизация:** агент сам выбирает нужный предметный навык по намерению запроса; slash-команды (`/ips-*`) остаются необязательными ярлыками.
+- **Четыре специализированных навыка:** интерфейс и ГОСТ (`ips-system-helper`), C#/SDK/настройка (`ips-programmer`), live-данные ЕТП (`ips-technologist`) и бизнес-процессы IWF/Workflow (`ips-workflow`).
+- **Интеграция с IPS-MCP v0.2 / v0.3:** сервер подключается под ключом `"intermech-plm"` (с обратной совместимостью с `"ips"`), использует ленивый кэш метаданных `metadata_cache.db`, поиск `ips_search_objects` и Swagger-метадиспетчер `ips_api_*`, который скачивает файлы через `save_to`.
+- **Code Mode рецепты (`recipes/`):** готовые read-only JS-сценарии для встроенного `execute` в OpenCode. Пагинация, фильтрация и агрегация выполняются локально без лишних ходов модели.
+- **Чистый поиск по базе знаний:** корневые карты [`manuals/INDEX.md`](manuals/INDEX.md) и [`references/INDEX.md`](references/INDEX.md) плюс `.rgignore`, который отсекает шум и бинарные файлы от `grep`.
+- **Без захардкоженных путей:** все ссылки в инструкциях и скиллах заданы относительно корня сьюта.
 
 ## Быстрый старт
 
-### npm (рекомендуется)
+### Требования
 
-Один шаг и на Windows, и в корне IPS: пакет сам копирует сьют рядом с `IPS-MCP` и обновляет
-`opencode.json` (путь `postinstall` → `scripts/postinstall.mjs`).
+- **OpenCode** (или другая платформа, которая поддерживает стандарт `SKILL.md`)
+- **Node.js ≥ 18:** нужен для npm-установщика и чтобы проверять синтаксис JS-рецептов
+- **Python ≥ 3.10:** нужен, чтобы запускать `IPS-MCP`, локальный конвертер `iwf.py` и `evals/`
+
+### Установка через npm (рекомендуется)
+
+Запустите команду из каталога рядом с `IPS-MCP`. Скрипт `scripts/postinstall.mjs` скопирует сьют, пропишет скиллы и настроит MCP-сервер `"intermech-plm"` в `opencode.json`, а устаревшие дубли `"ips"` и `"plm"` мигрирует автоматически:
 
 ```bash
-# из корня IPS (там, где лежит IPS-MCP)
 npm install ips-helper-suite-5
 ```
 
-Если автопоиск корня не сработал, укажите IPS-MCP явно:
+Если `IPS-MCP` лежит в другом месте, передайте путь явно:
 
 ```bash
 IPS_MCP_PATH=D:\IPS\IPS-MCP npm install ips-helper-suite-5
 ```
 
-### PowerShell (офлайн-копия репозитория)
+Переменные окружения: `IPS_SKIP_INSTALL=1` отключает автокопирование, `IPS_PYTHON` задаёт интерпретатор Python, `IPS_ROOT` указывает корень IPS, `IPS_AUDIT_LOG` задаёт путь к журналу аудита.
+
+### Офлайн-установка через PowerShell (Windows)
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File install-ips-suite.ps1
+# или с явным указанием пути и перезаписью:
+powershell -ExecutionPolicy Bypass -File install-ips-suite.ps1 -IPSMcpPath 'D:\IPS\IPS-MCP' -Force
 ```
 
-Корень IPS скрипт определяет по `IPS-MCP` (в самом каталоге и в соседних). Если не нашёл —
-укажите вручную: `-IPSMcpPath 'D:\IPS\IPS-MCP'` (или `-IpsRoot D:\IPS`). Повторная установка
-в существующий каталог — с `-Force`.
+Оба установщика раскладывают сьют в единую структуру и не копируют тестовые `*-workspace` и `__pycache__`:
 
-Оба способа дают один результат в **`<корень IPS>\ips-helper-suite-5\`**:
-
-```
-D:\IPS\
-├── IPS-MCP\                     # уже в корне, не трогается
-├── ips-helper-suite-5\          # сьют: manuals, references, shared, skills
-└── opencode.json                # skills + MCP intermech-plm
+```text
+<Корень IPS>/
+├── IPS-MCP/                  # существующий MCP-сервер (не изменяется)
+├── ips-helper-suite-5/       # скиллы, рецепты, руководства, ссылки, .rgignore
+└── opencode.json             # skills + MCP-сервер "intermech-plm"
 ```
 
-Пути в `SKILL.md`, `AGENTS.md` и скиллах относительны корню сьюта, поэтому сьют работает из любого каталога. Дочерние скиллы подключаются через `opencode.json → skills`.
-
-Отключить автокопирование при `npm install`: `IPS_SKIP_INSTALL=1`.
-Свой интерпретатор MCP: `IPS_PYTHON`, свой путь к MCP: `IPS_MCP_PATH`.
-
-### Claude Code
+### Claude Code и другие платформы
 
 ```bash
 /plugin marketplace add ips-helper-suite-5
@@ -70,144 +77,101 @@ D:\IPS\
 /plugin install ips-workflow
 ```
 
-### Другие платформы
+Для других платформ подключите корневой `SKILL.md` (маршрутизатор) и четыре файла `skills/*/SKILL.md`.
 
-Скопируйте содержимое `skills/ips-system-helper/SKILL.md`, `skills/ips-programmer/SKILL.md`,
-`skills/ips-technologist/SKILL.md` и `skills/ips-workflow/SKILL.md` в конфигурацию вашей платформы.
-
-OpenCode V2 читает четыре локальных каталога через `opencode.json → skills: [ ... ]`, а маршрутизатор —
-через корневой `SKILL.md`. `opencode.json` обновляется установщиком автоматически.
-Изменения подхватываются по релоаду, тестовые каталоги `*-workspace` не попадают в финальную копию.
-
-> [!NOTE]
-> Suite совместим с любыми платформами, поддерживающими стандарт SKILL.md (17+ инструментов).
-
----
-
-## Архитектура
-
-```
-ips-helper-suite-5/
-├── SKILL.md                  # Оркестратор с таблицей маршрутизации
-├── AGENTS.md                 # Активация и маршрутизация для агентов
-├── discovery.json            # Метаданные для marketplace
-├── manuals/                  # Руководства IPS, транскрипты, примеры скриптов (индекс: manuals/INDEX.md)
-│   ├── lessons/              # Транскрипты видеоуроков GMT*.txt + README-индекс
-│   └── business-processes/   # Экспорты IWF, независимый XML-эталон, индекс
-├── references/               # Проверенные переписки, примеры ответов по ГОСТ (индекс: references/INDEX.md)
-│   ├── from-perplexity/      # Разборы из Perplexity: хорошие/плохие кейсы помощи
-│   ├── script-workflow/      # Анализы бесед по разработке (скрипты Workflow и др.)
-│   ├── from-helpdesk/        # Q&A техподдержки ИНТЕРМЕХ по заявкам RE-XXXXX
-│   └── from-ips-mcp/         # Разобранные кейсы IPS-MCP (индекс + cases-2026-11.md)
-├── recipes/                  # Read-only JS-рецепты для OpenCode Code Mode (execute)
-├── shared/                   # Общие ресурсы (включая shared/mcp.md)
-├── install-ips-suite.ps1     # Установка в корень IPS (Windows)
-├── scripts/postinstall.mjs   # Тот же результат при npm install
-└── skills/
-    ├── ips-system-helper/    # Помощник по интерфейсу IPS
-    ├── ips-programmer/       # Программист IPS
-    ├── ips-technologist/     # Технолог по live-данным ЕТП
-    └── ips-workflow/         # Бизнес-процессы и локальный конвертер IWF/XML
-```
-
----
+> [!TIP]
+> Задайте вопрос об IPS обычным языком, и основной агент сам подключит нужный навык. Проверить подключение MCP в OpenCode можно командой `opencode mcp list`: сервер `intermech-plm` должен быть в статусе `connected`.
 
 ## Компоненты
 
-### /ips-system-helper — Помощник по интерфейсу
+| Навык | Аудитория и задачи | Доступ к IPS-MCP |
+|---|---|---|
+| **`ips-system-helper`** | Конструкторы и технологи: работа в интерфейсе IPS, CADMECH, PDMBrowser, диагностика ошибок по точному тексту, оформление КД/ТД по ГОСТ ЕСТД/ЕСКД | По умолчанию не требуется (допустимо read-only чтение ЖЦ/атрибутов) |
+| **`ips-programmer`** | Программисты и администраторы: C# / Script Pad, IPS SDK, ревью производительности, метаданные, SQL, XML, интеграция с CAD, Web API ГТП/МО | Read-only по умолчанию; двухфазная запись `prepare → commit` при `IPS_ENABLE_WRITE=true` и роли `prog` |
+| **`ips-technologist`** | Технологи: проверка live-данных ЕТП, раскадровки, маршрутов, цехозаходов, операций, оборудования, персонала и нормирования | **Строго read-only** (роль `techno`); запись запрещена безусловно |
+| **`ips-workflow`** | Бизнес-процессы IPS Workflow: разбор и проектирование схем согласования, локальная распаковка/упаковка IWF (`iwf.py`), проверка процессов по ID | Read-only поиск и проверка (`ips_search_objects`, `ips_api_*`); запись только по правилам `shared/mcp.md` |
 
-Для конструкторов и технологов, работающих через интерфейс IPS.
+### Локальный инструмент Workflow (`iwf.py`)
 
-| Сценарий | Пример |
-|----------|--------|
-| Навигация и поиск | "Где найти мою спецификацию?" |
-| Создание документов | "Как создать ТД в IPS?" |
-| Ошибки IPS | "Выдаёт ошибку при сохранении" |
-| ЕСТД/ЕСКД, ГОСТ | "Как оформить графу штампа по ГОСТ?" |
-
-### /ips-programmer — Программист IPS
-
-Для программистов и администраторов, работающих с кодом и конфигурацией.
-
-| Сценарий | Пример |
-|----------|--------|
-| Скрипты C# | "Как написать скрипт для массового обновления?" |
-| Настройка метаданных | "Как настроить новый тип объекта?" |
-| Интеграция с CAD | "Как интегрировать КОМПАС с IPS?" |
-| SQL, импорт/экспорт | "Как выгрузить данные из IPS?" |
-
-### /ips-technologist — Технолог IPS
-
-Read-only анализ live-данных ЕТП через IPS-MCP: маршруты, цехозаходы, операции,
-ресурсы и нормирование с фиксацией подтверждённых и неизвестных данных.
-
-| Сценарий | Пример |
-|----------|--------|
-| ЕТП и маршрут | "Что в ЕТП изделия X?" |
-| Операции и цеха | "Покажи операции и цехозаходы" |
-| Сопоставление раскадровки | "Проверь операции по данным IPS" |
-
-### /ips-workflow — Бизнес-процессы IPS
-
-Разбор и проектирование схем Workflow, условий, действий, исполнителей и сценариев.
-Локальный компонент Python 3.10+ распаковывает IWF и собирает XML-кандидаты обратно в IWF,
-используя только стандартную библиотеку. Выход — `output/business-processes/`.
+Скрипт работает на стандартной библиотеке Python 3.10+ и не подключается к IPS. Он принимает один завершённый `zlib`-поток от смещения 0 (лимит XML 20 МиБ, защищён от DTD/сущностей и не перезаписывает существующие файлы). Все артефакты сохраняются в `output/business-processes/`.
 
 ```powershell
 python -X utf8 skills/ips-workflow/scripts/iwf.py decode manuals/business-processes
-python -X utf8 skills/ips-workflow/scripts/iwf.py encode "output/business-processes/drafts/процесс.xml"
+python -X utf8 skills/ips-workflow/scripts/iwf.py encode "output/business-processes/drafts/процесс.xml" --output "drafts/процесс.iwf"
+```
+
+Контракт формата и границы MCP описаны в [`skills/ips-workflow/references/iwf-format.md`](skills/ips-workflow/references/iwf-format.md).
+
+## Code Mode и IPS-MCP
+
+Контракт подключения, роли (`techno`/`prog`), кэш `metadata_cache.db`, Swagger-метадиспетчер `ips_api_*`, двухфазная запись и `DEBUG MODE` собраны в [`shared/mcp.md`](shared/mcp.md).
+
+Для повторяемых read-only обходов в OpenCode Code Mode (`execute`) есть параметризуемые JS-рецепты в [`recipes/`](recipes/README.md):
+
+| Рецепт | Назначение | Основные инструменты |
+|---|---|---|
+| [`recipes/ips-read-object`](recipes/ips-read-object/recipe.md) | Карточка объекта + пагинированные атрибуты с лимитом страниц | `ips_get_object`, `ips_get_object_attributes` |
+| [`recipes/ips-read-composition`](recipes/ips-read-composition/recipe.md) | Прямой состав (с опциональной фильтрацией) + подсчёт по типам и флаг усечения | `ips_get_composition`, `ips_get_composition_filtered` |
+| [`recipes/ips-read-etp`](recipes/ips-read-etp/recipe.md) | Переключение роли `techno`, сверка `objectID` + `objectGUID`, корень и дерево ЕТП | `ips_set_role`, `ips_get_current_user`, `ips_get_object`, `ips_get_object_attributes`, `ips_get_composition_tree` |
+
+Все рецепты используют безопасный fallback пространства имён, чтобы работать и на новых, и на старых конфигах OpenCode:
+
+```js
+const ips = tools["intermech-plm"] ?? tools.ips;
+```
+
+> [!IMPORTANT]
+> IPS-MCP остаётся единственным шлюзом к IPS Web API. Рецепты не отправляют прямых HTTP/SQL-запросов, не повторяют `commit` автоматически и соблюдают все разрешения OpenCode и IPS-MCP.
+
+## База знаний и приоритет источников
+
+Перед тем как искать через `grep`, откройте корневые карты [`manuals/INDEX.md`](manuals/INDEX.md) и [`references/INDEX.md`](references/INDEX.md). Файл `.rgignore` автоматически исключает из поиска `portal/`, `output/`, `*-workspace/`, `Zimbra.mhtml`, UUID-дампы чатов и бинарные файлы.
+
+| Приоритет | Расположение | Содержание |
+|---|---|---|
+| 1 | `manuals/` | Руководства IPS, справка `ips-help-chm/`, примеры скриптов, экспорты `business-processes/`, транскрипты `lessons/` |
+| 2 | `manuals/standarts/` | Действующие тексты ГОСТ ЕСТД (23) и ЕСКД (1) с индексами |
+| 3 | `references/` | Ответы техподдержки `from-helpdesk/` (заявки `RE-XXXXX`), проверенные кейсы `from-ips-mcp/`, разборы `script-workflow/`, декомпиляция `techcard-decompiled/`, архив `from-perplexity/` |
+| 4 | Общие знания | Только с явной пометкой «не подтверждено документами» |
+
+> [!CAUTION]
+> Названия пунктов меню, кнопок, атрибутов и API-методов берутся только из подтверждённых источников. IPS сильно кастомизируется под предприятие, поэтому поведение конкретной базы нельзя выдавать за общий стандарт.
+
+## Структура проекта
+
+```text
+ips-helper-suite-5/
+├── AGENTS.md                        # Правила автоактивации и границы доступа
+├── SKILL.md                         # Корневой маршрутизатор
+├── opencode.json                    # Шаблон конфигурации OpenCode (skills + intermech-plm)
+├── .rgignore                        # Исключения шума для быстрого grep
+├── skills/
+│   ├── ips-system-helper/           # Помощник по интерфейсу и ГОСТ
+│   ├── ips-programmer/              # Программист IPS + references/ (C# perf, ГТП/TechCard)
+│   ├── ips-technologist/            # Read-only технолог по live-данным ЕТП
+│   └── ips-workflow/                # Бизнес-процессы, scripts/iwf.py, tests/
+├── recipes/                         # Read-only JS-рецепты для OpenCode Code Mode
+├── shared/                          # Единый контракт IPS-MCP (shared/mcp.md)
+├── manuals/                         # Руководства, справка CHM, ГОСТы, уроки (INDEX.md)
+├── references/                      # Helpdesk, кейсы IPS-MCP, разборы (INDEX.md)
+├── evals/                           # Кейсы маршрутизации и валидатор рецептов (run_evals.py)
+├── scripts/postinstall.mjs          # npm postinstall
+└── install-ips-suite.ps1            # PowerShell-установщик для Windows
+```
+
+## Проверка и тесты
+
+Проверить все 43 eval-кейса, контракты рецептов и синтаксис JS (`node --check`):
+
+```bash
+python evals/run_evals.py
+```
+
+Запустить 28 юнит-тестов локального IWF-конвертера:
+
+```bash
 python -X utf8 -m unittest discover -s skills/ips-workflow/tests -v
 ```
 
-Лимит XML — 20 МиБ; проверяются zlib, завершение потока, отсутствие хвоста и безопасный XML.
-Байты XML сохраняются без преобразования. Существующие выходные файлы защищены от перезаписи;
-для повторного запуска одного файла используйте `--output` с новым именем.
-
-Через IPS-MCP v0.3.0 доступны карточки, поиск и read-only Swagger-метадиспетчер (`ips_api_search` / `ips_api_call` с `save_to` для скачивания файлов при наличии эндпоинта в каталоге); локальная упаковка не импортирует ничего в IPS.
-Индекс образцов: [manuals/business-processes/README.md](manuals/business-processes/README.md).
-Полный контракт: [skills/ips-workflow/references/iwf-format.md](skills/ips-workflow/references/iwf-format.md).
-
-> [!TIP]
-> Suite автоматически маршрутизирует запросы. Задайте вопрос о IPS — система направит к нужному компоненту.
-
----
-
-## Источники
-
-Все пути относительны корню сьюта; индексы для быстрого поиска — `manuals/INDEX.md` и `references/INDEX.md`.
-
-| Приоритет | Источник | Содержание |
-|-----------|----------|------------|
-| 1 | `manuals/` | Руководства IPS, транскрипты обучений, примеры скриптов (`manuals/INDEX.md`) |
-| 2 | `references/` | Проверенные переписки, уточнения по ГОСТ, примеры ответов (`references/INDEX.md`): `from-perplexity/`, `script-workflow/`, `from-helpdesk/` (заявки RE-XXXXX; скриншоты в сьют не включены, исходник `Zimbra.mhtml` остался у владельца переписки), `from-ips-mcp/` (`cases-2026-11.md`) |
-| 3 | ГОСТы | Актуальные редакции стандартов ЕСТД/ЕСКД (`manuals/standarts/`) |
-| 4 | Общие знания | Только с пометкой «не подтверждено документами» |
-
----
-
-## Правила
-
-> [!WARNING]
-> Никогда не выдумывайте названия пунктов меню, кнопок или атрибутов. Если название не подтверждено руководством — напишите «точное название проверьте в вашей конфигурации».
-
-- IPS глубоко настраивается под предприятие — не выдавайте поведение конкретной конфигурации за стандарт
-- Диагностика ошибок — только по фактам: запросите точный текст ошибки
-- При ошибке — признайте и дайте исправленный ответ
-- Честность важнее комфорта: если документ не по ГОСТ — скажите прямо
-
----
-
-## Ручная проверка
-
-- Имя навыка совпадает с именем каталога.
-- В именах навыков нет кириллических символов.
-- Версии metadata актуальны.
-
----
-
-## Связанные разделы
-
-- [Оригинальный системный промпт из проекта](original_system-prompt.md) — определение роли наставника
-- `manuals/` — полная документация IPS без фото (индекс: `manuals/INDEX.md`)
-- `references/` — проверенные примеры ответов (индекс: `references/INDEX.md`)
-- `shared/mcp.md` — контракт IPS-MCP v0.2.0 / v0.3.0 и Code Mode рецепты (`recipes/`)
+> [!NOTE]
+> Оригинальный системный промпт проекта сохранён в [`original_system-prompt.md`](original_system-prompt.md), а метаданные каталога лежат в [`discovery.json`](discovery.json).
