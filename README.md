@@ -4,7 +4,7 @@
 
 ### Агентное решение для PLM-системы Intermech Professional Solutions 9.x (IPS)
 
-[https://img.shields.io/badge/Platform-OpenCode-blue?style=flat-square]
+[https://img.shields.io/badge/Platform-OpenCode%20%7C%20SKILL.md%20%2B%20MCP-blue?style=flat-square]
 [https://img.shields.io/badge/IPS-9.x-informational?style=flat-square]
 [https://img.shields.io/badge/IPS--MCP-v0.2%20%2F%20v0.3-success?style=flat-square]
 
@@ -14,8 +14,8 @@
 
 </div>
 
-> [!WARNING]
-> Проект находится в активной разработке. По умолчанию доступ к живой базе IPS через MCP работает в режиме **только чтения** (`IPS_ENABLE_WRITE=false`).
+> [!NOTE]
+> По умолчанию доступ к живой базе IPS через MCP работает в режиме **только чтения** (`IPS_ENABLE_WRITE=false`).
 
 ## Возможности
 
@@ -30,7 +30,7 @@
 
 ### Требования
 
-- **OpenCode** (или другая платформа, которая поддерживает стандарт `SKILL.md`)
+- **OpenCode** (основная платформа, под неё заточены автоустановка `opencode.json` и JS-рецепты для Code Mode `execute`). Сами скиллы (`SKILL.md`) и сервер `IPS-MCP` работают и в других клиентах с поддержкой стандарта `SKILL.md` и MCP (Claude Code, Cursor, VS Code).
 - **Node.js ≥ 18:** нужен для npm-установщика и чтобы проверять синтаксис JS-рецептов
 - **Python ≥ 3.10:** нужен, чтобы запускать `IPS-MCP`, локальный конвертер `iwf.py` и `evals/`
 
@@ -77,7 +77,7 @@ powershell -ExecutionPolicy Bypass -File install-ips-suite.ps1 -IPSMcpPath 'D:\I
 /plugin install ips-workflow
 ```
 
-Для других платформ подключите корневой `SKILL.md` (маршрутизатор) и четыре файла `skills/*/SKILL.md`.
+Для других платформ (Cursor, VS Code и др.) подключите корневой `SKILL.md` (маршрутизатор), четыре файла `skills/*/SKILL.md` и зарегистрируйте `IPS-MCP` как локальный stdio-сервер. JS-рецепты из `recipes/` рассчитаны на OpenCode Code Mode (`execute`), а в остальных клиентах используются те же шаги из `recipe.md` через обычные вызовы инструментов MCP.
 
 > [!TIP]
 > Задайте вопрос об IPS обычным языком, и основной агент сам подключит нужный навык. Проверить подключение MCP в OpenCode можно командой `opencode mcp list`: сервер `intermech-plm` должен быть в статусе `connected`.
