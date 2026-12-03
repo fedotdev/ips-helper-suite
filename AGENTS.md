@@ -69,7 +69,7 @@ Suite использует следующие документы:
 - Проверенные переписки — `references/` (индекс — `references/INDEX.md`):
   - `from-perplexity/` — разборы из Perplexity (изначальный вариант агента): хорошие и плохие кейсы помощи
   - `script-workflow/` — анализы бесед по разработке под задачи IPS (инструкция по скриптам Workflow — `README.md`)
-  - `from-helpdesk/` — Q&A техподдержки ИНТЕРМЕХ по заявкам `RE-XXXXX` (индекс — `README.md`), исходник — `Zimbra.mhtml` (там же скриншоты)
+  - `from-helpdesk/` — Q&A техподдержки ИНТЕРМЕХ по заявкам `RE-XXXXX` (индекс — `README.md`); скриншоты и вложения в `.md` не перенесены, исходник `Zimbra.mhtml` в сьют не включён
 - Локальные кейсы IPS-MCP — `references/from-ips-mcp/README.md` и `references/from-ips-mcp/cases-2026-11.md` (правила накопления — `shared/mcp.md`, раздел DEBUG MODE).
 - Read-only JS-рецепты для OpenCode Code Mode (`execute`) — `recipes/` (`recipes/ips-read-object`, `recipes/ips-read-composition`, `recipes/ips-read-etp`).
 

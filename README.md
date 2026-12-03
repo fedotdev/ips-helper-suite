@@ -179,7 +179,7 @@ python -X utf8 -m unittest discover -s skills/ips-workflow/tests -v
 | Приоритет | Источник | Содержание |
 |-----------|----------|------------|
 | 1 | `manuals/` | Руководства IPS, транскрипты обучений, примеры скриптов (`manuals/INDEX.md`) |
-| 2 | `references/` | Проверенные переписки, уточнения по ГОСТ, примеры ответов (`references/INDEX.md`): `from-perplexity/`, `script-workflow/`, `from-helpdesk/` (заявки RE-XXXXX, скриншоты — только в `Zimbra.mhtml`), `from-ips-mcp/` (`cases-2026-11.md`) |
+| 2 | `references/` | Проверенные переписки, уточнения по ГОСТ, примеры ответов (`references/INDEX.md`): `from-perplexity/`, `script-workflow/`, `from-helpdesk/` (заявки RE-XXXXX; скриншоты в сьют не включены, исходник `Zimbra.mhtml` остался у владельца переписки), `from-ips-mcp/` (`cases-2026-11.md`) |
 | 3 | ГОСТы | Актуальные редакции стандартов ЕСТД/ЕСКД (`manuals/standarts/`) |
 | 4 | Общие знания | Только с пометкой «не подтверждено документами» |
 
