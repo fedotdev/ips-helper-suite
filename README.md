@@ -4,9 +4,9 @@
 
 ### Агентное решение для PLM-системы Intermech Professional Solutions 9.x (IPS)
 
-[https://img.shields.io/badge/Platform-OpenCode%20%7C%20SKILL.md%20%2B%20MCP-blue?style=flat-square]
-[https://img.shields.io/badge/IPS-9.x-informational?style=flat-square]
-[[https://img.shields.io/badge/IPS--MCP-v0.2%20%2F%20v0.3-success?style=flat-square]](https://github.com/fedotdev/IPS-MCP)
+![Platform](https://img.shields.io/badge/Platform-OpenCode%20%7C%20SKILL.md%20%2B%20MCP-blue?style=flat-square)
+![IPS](https://img.shields.io/badge/IPS-9.x-informational?style=flat-square)
+[![IPS-MCP](https://img.shields.io/badge/IPS--MCP-v0.2%20%2F%20v0.3-success?style=flat-square)](https://github.com/fedotdev/IPS-MCP)
 
 Наставник и рабочий набор инструментов для конструкторов, технологов, программистов и администраторов IPS: интерфейс и ГОСТы ЕСТД/ЕСКД, C#/API, read-only анализ ЕТП, бизнес-процессы Workflow и воспроизводимые Code Mode рецепты.
 
