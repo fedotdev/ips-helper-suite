@@ -6,7 +6,7 @@
 
 [https://img.shields.io/badge/Platform-OpenCode%20%7C%20SKILL.md%20%2B%20MCP-blue?style=flat-square]
 [https://img.shields.io/badge/IPS-9.x-informational?style=flat-square]
-[https://img.shields.io/badge/IPS--MCP-v0.2%20%2F%20v0.3-success?style=flat-square]
+[[https://img.shields.io/badge/IPS--MCP-v0.2%20%2F%20v0.3-success?style=flat-square]](https://github.com/fedotdev/IPS-MCP)
 
 Наставник и рабочий набор инструментов для конструкторов, технологов, программистов и администраторов IPS: интерфейс и ГОСТы ЕСТД/ЕСКД, C#/API, read-only анализ ЕТП, бизнес-процессы Workflow и воспроизводимые Code Mode рецепты.
 
@@ -32,7 +32,7 @@
 
 - **OpenCode** (основная платформа, под неё заточены автоустановка `opencode.json` и JS-рецепты для Code Mode `execute`). Сами скиллы (`SKILL.md`) и сервер `IPS-MCP` работают и в других клиентах с поддержкой стандарта `SKILL.md` и MCP (Claude Code, Cursor, VS Code).
 - **Node.js ≥ 18:** нужен для npm-установщика и чтобы проверять синтаксис JS-рецептов
-- **Python ≥ 3.10:** нужен, чтобы запускать `IPS-MCP`, локальный конвертер `iwf.py` и `evals/`
+- **Python ≥ 3.10:** нужен, чтобы запускать [IPS-MCP](https://github.com/fedotdev/IPS-MCP), локальный конвертер `iwf.py` и `evals/`
 
 ### Установка через npm (рекомендуется)
 
@@ -104,7 +104,7 @@ python -X utf8 skills/ips-workflow/scripts/iwf.py encode "output/business-proces
 
 ## Code Mode и IPS-MCP
 
-Контракт подключения, роли (`techno`/`prog`), кэш `metadata_cache.db`, Swagger-метадиспетчер `ips_api_*`, двухфазная запись и `DEBUG MODE` собраны в [`shared/mcp.md`](shared/mcp.md).
+Контракт подключения [IPS-MCP](https://github.com/fedotdev/IPS-MCP), роли (`techno`/`prog`), кэш `metadata_cache.db`, Swagger-метадиспетчер `ips_api_*`, двухфазная запись и `DEBUG MODE` собраны в [`shared/mcp.md`](shared/mcp.md).
 
 Для повторяемых read-only обходов в OpenCode Code Mode (`execute`) есть параметризуемые JS-рецепты в [`recipes/`](recipes/README.md):
 
