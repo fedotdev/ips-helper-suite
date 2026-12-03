@@ -1,8 +1,8 @@
 ﻿<#
   Установка/обновление ips-helper-suite-5 в каталог IPS.
 
-  Копирует сьют и его дочерние скиллы в IPSSuiteDir (по умолчанию <Корень IPS>\ips-helper-suite-5),
-  переносит абсолютные пути в SKILL.md/AGENTS.md и пишет opencode.json в корне IPS.
+  Копирует сьют и его дочерние скиллы в IPSSuiteDir (по умолчанию <Корень IPS>\ips-helper-suite-5)
+  и пишет opencode.json в корне IPS.
 
   Пример:
     powershell -File install-ips-suite.ps1
@@ -57,8 +57,8 @@ if ((Test-Path $Target) -and -not $Force) {
 if (Test-Path $Target) { Remove-Item $Target -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $Target | Out-Null
 
-# Копируем только то, что нужно для работы скиллов: руководства, примеры, правила, компоненты.
-$Include = @('SKILL.md', 'AGENTS.md', 'README.md', 'manuals', 'references', 'shared', 'skills')
+# Копируем только то, что нужно для работы скиллов: руководства, примеры, рецепты, правила, компоненты.
+$Include = @('SKILL.md', 'AGENTS.md', 'README.md', '.rgignore', 'manuals', 'references', 'recipes', 'shared', 'skills')
 foreach ($item in $Include) {
   $from = Join-Path $Source $item
   if (Test-Path $from) { Copy-Item -Path $from -Destination $Target -Recurse -Force }
@@ -78,16 +78,6 @@ Get-ChildItem $Target -Recurse -Directory -Filter '__pycache__' | Remove-Item -R
 Get-ChildItem $Target -Recurse -File -Filter '*.pyc' | Remove-Item -Force
 # Каталоги evaluations — рабочее окружение проверки скиллов, на целевой машине не нужны.
 Get-ChildItem $Target -Recurse -Directory -Filter '*-workspace' | Remove-Item -Recurse -Force
-
-# Заменяем любой абсолютный путь, оканчивающийся на ips-helper-suite-5, на фактический каталог установки.
-$Files = Get-ChildItem $Target -Recurse -File -Include '*.md', '*.json', '*.py'
-$pathPattern = '[A-Za-z]:[^\r\n]*?ips-helper-suite-5'
-$replacement = $Target.Replace('$', '$$')
-foreach ($file in $Files) {
-  $text = Get-Content $file.FullName -Raw -Encoding UTF8
-  if (-not $text -or $text -notmatch $pathPattern) { continue }
-  Set-Content $file.FullName -Value ([regex]::Replace($text, $pathPattern, $replacement)) -Encoding UTF8 -NoNewline
-}
 
 # opencode.json в корне IPS: дочерние скиллы + MCP. Маршрутизатор — корневой SKILL.md сьюта.
 $configPath = Join-Path $IpsRoot 'opencode.json'
@@ -123,7 +113,15 @@ $ips = [ordered]@{
   timeout    = 20000
   environment = $envBlock
 }
-$config | Add-Member -NotePropertyName 'mcp' -NotePropertyValue ([pscustomobject]@{ ips = [pscustomobject]$ips }) -Force
+$mcpObj = if ($config.PSObject.Properties['mcp'] -and $config.mcp) { $config.mcp } else { [pscustomobject]@{} }
+foreach ($legacy in @('ips', 'plm')) {
+  if ($mcpObj.PSObject.Properties[$legacy]) {
+    $legacyJson = $mcpObj.$legacy | ConvertTo-Json -Depth 5 -Compress
+    if ($legacyJson -match 'ips_mcp\.server|ips-mcp') { $mcpObj.PSObject.Properties.Remove($legacy) }
+  }
+}
+$mcpObj | Add-Member -NotePropertyName 'intermech-plm' -NotePropertyValue ([pscustomobject]$ips) -Force
+$config | Add-Member -NotePropertyName 'mcp' -NotePropertyValue $mcpObj -Force
 $config | ConvertTo-Json -Depth 10 | Set-Content $configPath -Encoding UTF8
 
 Write-Host "Готово. Сьют: $Target"

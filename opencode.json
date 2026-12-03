@@ -1,21 +1,21 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "skills": [
-    "D:\\parsing\\IPS-Durdom-5\\ips-helper-suite-5\\skills\\ips-system-helper",
-    "D:\\parsing\\IPS-Durdom-5\\ips-helper-suite-5\\skills\\ips-programmer",
-    "D:\\parsing\\IPS-Durdom-5\\ips-helper-suite-5\\skills\\ips-technologist",
-    "D:\\parsing\\IPS-Durdom-5\\ips-helper-suite-5\\skills\\ips-workflow"
+    "./skills/ips-system-helper",
+    "./skills/ips-programmer",
+    "./skills/ips-technologist",
+    "./skills/ips-workflow"
   ],
   "mcp": {
-    "ips": {
+    "intermech-plm": {
       "type": "local",
       "command": ["python", "-m", "ips_mcp.server"],
       "enabled": true,
       "timeout": 20000,
       "environment": {
-        "PYTHONPATH": "D:\\IPS\\IPS-MCP\\src",
-        "IPS_CONFIG": "D:\\IPS\\IPS-MCP\\config.json",
-        "IPS_AUDIT_LOG": "C:\\Users\\fedor\\AppData\\Local\\Temp\\opencode\\ips-mcp-audit.jsonl"
+        "PYTHONPATH": "../IPS-MCP/src",
+        "IPS_CONFIG": "../IPS-MCP/config.json",
+        "IPS_AUDIT_LOG": ""
       }
     }
   }

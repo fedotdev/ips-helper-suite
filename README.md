@@ -52,11 +52,10 @@ powershell -ExecutionPolicy Bypass -File install-ips-suite.ps1
 D:\IPS\
 ├── IPS-MCP\                     # уже в корне, не трогается
 ├── ips-helper-suite-5\          # сьют: manuals, references, shared, skills
-└── opencode.json                # skills + MCP ips
+└── opencode.json                # skills + MCP intermech-plm
 ```
 
-Абсолютный корень в `SKILL.md` и `AGENTS.md` при установке заменяется на фактический каталог,
-поэтому сьют работает и вне `D:\parsing\...`. Дочерние скиллы подключаются через `opencode.json → skills`.
+Пути в `SKILL.md`, `AGENTS.md` и скиллах относительны корню сьюта, поэтому сьют работает из любого каталога. Дочерние скиллы подключаются через `opencode.json → skills`.
 
 Отключить автокопирование при `npm install`: `IPS_SKIP_INSTALL=1`.
 Свой интерпретатор MCP: `IPS_PYTHON`, свой путь к MCP: `IPS_MCP_PATH`.
@@ -92,15 +91,16 @@ ips-helper-suite-5/
 ├── SKILL.md                  # Оркестратор с таблицей маршрутизации
 ├── AGENTS.md                 # Активация и маршрутизация для агентов
 ├── discovery.json            # Метаданные для marketplace
-├── manuals/                  # Руководства IPS, транскрипты, примеры скриптов
+├── manuals/                  # Руководства IPS, транскрипты, примеры скриптов (индекс: manuals/INDEX.md)
 │   ├── lessons/              # Транскрипты видеоуроков GMT*.txt + README-индекс
 │   └── business-processes/   # Экспорты IWF, независимый XML-эталон, индекс
-├── references/               # Проверенные переписки, примеры ответов по ГОСТ
+├── references/               # Проверенные переписки, примеры ответов по ГОСТ (индекс: references/INDEX.md)
 │   ├── from-perplexity/      # Разборы из Perplexity: хорошие/плохие кейсы помощи
 │   ├── script-workflow/      # Анализы бесед по разработке (скрипты Workflow и др.)
 │   ├── from-helpdesk/        # Q&A техподдержки ИНТЕРМЕХ по заявкам RE-XXXXX
 │   └── from-ips-mcp/         # Разобранные кейсы IPS-MCP (индекс + cases-2026-11.md)
-├── shared/                   # Общие ресурсы
+├── recipes/                  # Read-only JS-рецепты для OpenCode Code Mode (execute)
+├── shared/                   # Общие ресурсы (включая shared/mcp.md)
 ├── install-ips-suite.ps1     # Установка в корень IPS (Windows)
 ├── scripts/postinstall.mjs   # Тот же результат при npm install
 └── skills/
@@ -163,8 +163,7 @@ python -X utf8 -m unittest discover -s skills/ips-workflow/tests -v
 Байты XML сохраняются без преобразования. Существующие выходные файлы защищены от перезаписи;
 для повторного запуска одного файла используйте `--output` с новым именем.
 
-Через MCP доступны карточки и некоторые элементы процесса. Экспорт/импорт целого IWF
-текущим сервером не предоставляется; локальная упаковка не импортирует ничего в IPS.
+Через IPS-MCP v0.3.0 доступны карточки, поиск и read-only Swagger-метадиспетчер (`ips_api_search` / `ips_api_call` с `save_to` для скачивания файлов при наличии эндпоинта в каталоге); локальная упаковка не импортирует ничего в IPS.
 Индекс образцов: [manuals/business-processes/README.md](manuals/business-processes/README.md).
 Полный контракт: [skills/ips-workflow/references/iwf-format.md](skills/ips-workflow/references/iwf-format.md).
 
@@ -175,13 +174,13 @@ python -X utf8 -m unittest discover -s skills/ips-workflow/tests -v
 
 ## Источники
 
-Корень ресурсов (абсолютный, не зависит от места установки скиллов): `D:\parsing\IPS-Durdom-5\ips-helper-suite-5`.
+Все пути относительны корню сьюта; индексы для быстрого поиска — `manuals/INDEX.md` и `references/INDEX.md`.
 
 | Приоритет | Источник | Содержание |
 |-----------|----------|------------|
-| 1 | `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\` | Руководства IPS, транскрипты обучений, примеры скриптов |
-| 2 | `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\references\` | Проверенные переписки, уточнения по ГОСТ, примеры ответов: `from-perplexity\` (разборы Perplexity), `script-workflow\` (разработка под задачи IPS), `from-helpdesk\` (Q&A техподдержки по заявкам RE-XXXXX, скриншоты — только в `Zimbra.mhtml`), `from-ips-mcp\` (разобранные кейсы IPS-MCP: `cases-2026-11.md`) |
-| 3 | ГОСТы | Актуальные редакции стандартов ЕСТД/ЕСКД |
+| 1 | `manuals/` | Руководства IPS, транскрипты обучений, примеры скриптов (`manuals/INDEX.md`) |
+| 2 | `references/` | Проверенные переписки, уточнения по ГОСТ, примеры ответов (`references/INDEX.md`): `from-perplexity/`, `script-workflow/`, `from-helpdesk/` (заявки RE-XXXXX, скриншоты — только в `Zimbra.mhtml`), `from-ips-mcp/` (`cases-2026-11.md`) |
+| 3 | ГОСТы | Актуальные редакции стандартов ЕСТД/ЕСКД (`manuals/standarts/`) |
 | 4 | Общие знания | Только с пометкой «не подтверждено документами» |
 
 ---
@@ -209,5 +208,6 @@ python -X utf8 -m unittest discover -s skills/ips-workflow/tests -v
 ## Связанные разделы
 
 - [Оригинальный системный промпт из проекта](original_system-prompt.md) — определение роли наставника
-- `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\` — полная документация IPS (без фото)
-- `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\references\` — проверенные примеры ответов (`from-perplexity\`, `script-workflow\`, `from-helpdesk\` с индексом `README.md`)
+- `manuals/` — полная документация IPS без фото (индекс: `manuals/INDEX.md`)
+- `references/` — проверенные примеры ответов (индекс: `references/INDEX.md`)
+- `shared/mcp.md` — контракт IPS-MCP v0.2.0 / v0.3.0 и Code Mode рецепты (`recipes/`)

@@ -44,7 +44,7 @@ if (!ipsMcp) {
 const ipsRoot = dirname(ipsMcp)
 
 const target = join(ipsRoot, 'ips-helper-suite-5')
-for (const entry of ['SKILL.md', 'AGENTS.md', 'README.md', 'manuals', 'references', 'shared', 'skills']) {
+for (const entry of ['SKILL.md', 'AGENTS.md', 'README.md', '.rgignore', 'manuals', 'references', 'recipes', 'shared', 'skills']) {
   const from = join(pkgRoot, entry)
   if (existsSync(from)) cpSync(from, join(target, entry), { recursive: true, force: true })
 }
@@ -54,17 +54,6 @@ for (const rel of readdirSync(target, { recursive: true })) {
   if (name === '__pycache__' || name.endsWith('-workspace')) {
     rmSync(join(target, rel), { recursive: true, force: true })
   }
-}
-
-// Любой абсолютный путь, оканчивающийся на ips-helper-suite-5, заменяем на фактический каталог установки.
-const pathPattern = /[A-Za-z]:[^\r\n]*?ips-helper-suite-5/g
-const files = readdirSync(target, { recursive: true }).filter((f) => /\.(md|json|py)$/i.test(f))
-for (const rel of files) {
-  const full = join(target, rel)
-  const text = readFileSync(full, 'utf8')
-  if (!pathPattern.test(text)) continue
-  pathPattern.lastIndex = 0
-  writeFileSync(full, text.replace(pathPattern, target), 'utf8')
 }
 
 // opencode.json в корне IPS: дочерние скиллы, маршрутизатор и MCP.
@@ -82,9 +71,13 @@ const skills = [
 const kept = (config.skills || []).filter((p) => !/ips-helper-suite-5/.test(p))
 config.skills = [...skills, ...kept]
 config.$schema = config.$schema || 'https://opencode.ai/config.json'
+const mcp = { ...(config.mcp || {}) }
+for (const legacy of ['ips', 'plm']) {
+  if (mcp[legacy] && /ips_mcp\.server|ips-mcp/.test(JSON.stringify(mcp[legacy]))) delete mcp[legacy]
+}
 config.mcp = {
-  ...(config.mcp || {}),
-  ips: {
+  ...mcp,
+  'intermech-plm': {
     type: 'local',
     command: [process.env.IPS_PYTHON || 'python', '-m', 'ips_mcp.server'],
     enabled: true,

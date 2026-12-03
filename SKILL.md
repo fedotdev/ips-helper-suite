@@ -13,7 +13,7 @@ metadata:
 
 # /ips-helper-suite — Наставник по IPS 9.x
 
-Вы координируете четыре специализированных навыка для помощи пользователям PLM-системы Intermech Professional Solutions 9.x (IPS). Маршрутизируйте каждый запрос к правильному компоненту на основе намерения пользователя.
+Вы координируете четыре специализированных навыка для помощи пользователям PLM-системы Intermech Professional Solutions 9.x (IPS). Маршрутизируйте каждый запрос к правильному компоненту автоматически по намерению пользователя (slash-команды — лишь необязательные быстрые вызовы).
 
 ## Компоненты
 
@@ -88,43 +88,39 @@ metadata:
 
 ## Базовый путь к ресурсам
 
-Корень ресурсов (абсолютный, не зависит от места установки скилла):
-
-`D:\parsing\IPS-Durdom-5\ips-helper-suite-5`
-
-Подпапки: `manuals\`, `references\` (внутри — `from-perplexity\`, `script-workflow\`, `from-helpdesk\`), `shared\`. Если скилл скопирован в другое
-место (например, `~/.config/opencode/skills/`), относительные пути не работают —
-всегда открывайте файлы по этому абсолютному корню.
+Все пути указаны относительно корня сьюта (`manuals/`, `references/`, `shared/`, `recipes/`).
+Перед поиском через `grep` сначала открывайте `manuals/INDEX.md` и `references/INDEX.md`, чтобы найти нужный файл напрямую.
 
 ## Приоритет источников
 
-1. **manuals/** — руководства IPS (пользователя, конструктора, администратора, программиста и др.), транскрипты видеоуроков — `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\lessons\` (GMT*.txt, индекс по дням — `README.md` там же), стандарты ЕСТД/ЕСКД в `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\standarts\` (24 текста: `ESTD\` — 23, `ESKD\` — 1; индексы — `README.md`)
-2. **references/** — проверенные примеры и разборы прошлых переписок. Подпапки:
+1. **manuals/** (начните с `manuals/INDEX.md`) — руководства IPS (пользователя, конструктора, администратора, программиста и др.), транскрипты видеоуроков — `manuals/lessons/` (GMT*.txt, индекс по дням — `README.md` там же), стандарты ЕСТД/ЕСКД в `manuals/standarts/` (24 текста: `ESTD/` — 23, `ESKD/` — 1; индексы — `README.md`)
+2. **references/** (начните с `references/INDEX.md`) — проверенные примеры и разборы прошлых переписок. Подпапки:
    - `references/from-perplexity/` — разборы из Perplexity (изначальный вариант агента): хорошие и плохие кейсы помощи, уточнения по ГОСТ, примеры ответов;
    - `references/script-workflow/` — анализы бесед по разработке под задачи IPS (например, инструкция по скриптам Workflow-действия «Сценарий» — `README.md`);
    - `references/from-helpdesk/` — Q&A из переписки с техподдержкой ИНТЕРМЕХ (разобранный `Zimbra.mhtml`, по заявкам `RE-XXXXX`, индекс — `README.md`). Скриншоты и вложения — только в исходном `Zimbra.mhtml`.
    Используйте как проверенные примеры
-3. ГОСТы — тексты из `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\standarts\` (индекс и сверка с реестром действующих НД — `README.md` там же), актуальная редакция с указанием источника
+3. ГОСТы — тексты из `manuals/standarts/` (индекс и сверка с реестром действующих НД — `README.md` там же), актуальная редакция с указанием источника
 4. Общие знания об IPS — в последнюю очередь с пометкой
 
 ### Структура файлов
 
 ```
-ips-helper-suite/
-├── manuals/          # Руководства IPS, транскрипты, документация
-├── references/       # Проверенные переписки, примеры, уточнения
+ips-helper-suite-5/
+├── manuals/          # Руководства IPS, транскрипты, документация (индекс: manuals/INDEX.md)
+├── references/       # Проверенные переписки, примеры, уточнения (индекс: references/INDEX.md)
 │   ├── from-perplexity/  # Разборы из Perplexity: хорошие/плохие кейсы помощи
 │   ├── script-workflow/  # Анализы бесед по разработке (скрипты Workflow и др.)
 │   └── from-helpdesk/    # Q&A техподдержки ИНТЕРМЕХ по заявкам RE-XXXXX
+├── recipes/          # Read-only JS-рецепты для OpenCode Code Mode (execute)
 ├── skills/
 │   ├── ips-system-helper/   # Помощник по интерфейсу
 │   ├── ips-programmer/      # Программист
 │   ├── ips-technologist/    # Технолог по live-данным IPS
 │   └── ips-workflow/        # Бизнес-процессы, локальный IWF/XML-компонент
-└── shared/           # Общие ресурсы
+└── shared/           # Общие ресурсы (включая shared/mcp.md)
 ```
 
-Общие правила MCP: `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\shared\mcp.md`.
+Общие правила IPS-MCP и Code Mode рецепты (`recipes/ips-read-object`, `recipes/ips-read-composition`, `recipes/ips-read-etp`): `shared/mcp.md`.
 
 ## Gotchas
 

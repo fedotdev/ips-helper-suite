@@ -22,6 +22,8 @@
 
 ## Использование
 
+Скиллы активируются автоматически по намерению запроса; slash-команды ниже — необязательные быстрые вызовы.
+
 ### Для работы через интерфейс IPS
 Используйте `/ips-system-helper` для вопросов о:
 - Как найти объект, открыть карточку
@@ -57,45 +59,45 @@
 
 ## Источники информации
 
-Корень ресурсов (абсолютный, не зависит от места установки): `D:\parsing\IPS-Durdom-5\ips-helper-suite-5`.
+Пути ниже указаны относительно корня сьюта (`manuals/`, `references/`, `shared/`, `recipes/`). Перед поиском через `grep` сначала открывайте индексы `manuals/INDEX.md` и `references/INDEX.md`.
 
 Suite использует следующие документы:
-- Руководства IPS (пользователя, конструктора, администратора, программиста, установки, сервера/AutoSetup, CADMECH Kompas, PDMBrowser) — `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\`
+- Руководства IPS (пользователя, конструктора, администратора, программиста, установки, сервера/AutoSetup, CADMECH Kompas, PDMBrowser) — `manuals/` (индекс — `manuals/INDEX.md`)
 - Экспорты бизнес-процессов IWF и индекс — `manuals/business-processes/README.md`
-- Транскрипты видеоуроков (GMT*.txt) — `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\lessons\` (индекс по дням — `README.md` там же)
-- ГОСТы ЕСТД/ЕСКД — тексты в `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\standarts\` (24 текста: `ESTD\` — 23, `ESKD\` — 1; индексы и сверка с реестрами — `README.md` в каждой подпапке)
-- Проверенные переписки — `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\references\`:
-  - `from-perplexity\` — разборы из Perplexity (изначальный вариант агента): хорошие и плохие кейсы помощи
-  - `script-workflow\` — анализы бесед по разработке под задачи IPS (инструкция по скриптам Workflow — `README.md`)
-  - `from-helpdesk\` — Q&A техподдержки ИНТЕРМЕХ по заявкам `RE-XXXXX` (индекс — `README.md`), исходник — `Zimbra.mhtml` (там же скриншоты)
-- Локальные кейсы IPS-MCP — `references/from-ips-mcp/README.md`: выводы и подтверждающие вызовы из `D:\IPS\IPS-MCP\debug\`. Правила накопления и повторного использования — `shared/mcp.md`, раздел DEBUG MODE.
-- Разобранные проверенные кейсы (Workflow, запись атрибутов, роли) — `references/from-ips-mcp/cases-2026-11.md`.
+- Транскрипты видеоуроков (GMT*.txt) — `manuals/lessons/` (индекс по дням — `README.md` там же)
+- ГОСТы ЕСТД/ЕСКД — тексты в `manuals/standarts/` (24 текста: `ESTD/` — 23, `ESKD/` — 1; индексы и сверка с реестрами — `README.md` в каждой подпапке)
+- Проверенные переписки — `references/` (индекс — `references/INDEX.md`):
+  - `from-perplexity/` — разборы из Perplexity (изначальный вариант агента): хорошие и плохие кейсы помощи
+  - `script-workflow/` — анализы бесед по разработке под задачи IPS (инструкция по скриптам Workflow — `README.md`)
+  - `from-helpdesk/` — Q&A техподдержки ИНТЕРМЕХ по заявкам `RE-XXXXX` (индекс — `README.md`), исходник — `Zimbra.mhtml` (там же скриншоты)
+- Локальные кейсы IPS-MCP — `references/from-ips-mcp/README.md` и `references/from-ips-mcp/cases-2026-11.md` (правила накопления — `shared/mcp.md`, раздел DEBUG MODE).
+- Read-only JS-рецепты для OpenCode Code Mode (`execute`) — `recipes/` (`recipes/ips-read-object`, `recipes/ips-read-composition`, `recipes/ips-read-etp`).
 
 ## IPS-MCP: доступ к живой базе IPS
 
-MCP-сервер `ips` подключён в [opencode.json](opencode.json) и даёт read-only доступ к работающей IPS. Общий контекст и инструменты — в [skills/ips-programmer/SKILL.md](skills/ips-programmer/SKILL.md), а точный технологический MCP-контракт — в [skills/ips-technologist/SKILL.md](skills/ips-technologist/SKILL.md).
+MCP-сервер `"intermech-plm"` (на старых установках — `"ips"`) подключён в [opencode.json](opencode.json). По умолчанию работает в режиме чтения (включая Swagger-метадиспетчер `ips_api_search` / `ips_api_describe` / `ips_api_call` с сохранением файлов через `save_to`); при `IPS_ENABLE_WRITE=true` добавляет двухфазную запись `prepare → commit`. Полный контракт, роли, кэш и рецепты — в [shared/mcp.md](shared/mcp.md).
 
 **Когда использовать:** нужны актуальные данные из базы IPS (объекты, атрибуты, состав изделия, связи, метаданные) вместо догадок по документации.
 
 ### Установка
 
 ```powershell
-python -m pip install -e D:\IPS\IPS-MCP
+python -m pip install -e <путь к IPS-MCP>
 ips-mcp init
 ```
 
-`ips-mcp init` пишет `D:\IPS\IPS-MCP\config.json` из переменных окружения, а логин и пароль спрашивает в терминале (пароль вводится скрыто). Существующий файл не перезаписывается без `--force`. Параметры можно менять и руками — сервер перечитывает файл при каждом старте.
+`ips-mcp init` пишет `config.json` в каталоге `IPS-MCP` из переменных окружения, а логин и пароль спрашивает в терминале (пароль вводится скрыто). Существующий файл не перезаписывается без `--force`. Параметры можно менять и руками — сервер перечитывает файл при каждом старте.
 
-Проверка: `opencode mcp list` — сервер `ips` должен быть в статусе connected.
+Проверка: `opencode mcp list` — сервер `intermech-plm` (или `ips` на старых установках) должен быть в статусе connected.
 
 ### Ограничения
 
-- Только чтение. Создание/изменение/удаление объектов — скрипты C# в IPS
-- Права определяются пользователем, под которым запущен сервер
-- Справочник имён (`gloss.db`) привязан к конкретной базе IPS
-- Если IPS Web API недоступен — отвечайте по `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\`, не выдумывая данные
+- По умолчанию read-only (`IPS_ENABLE_WRITE=false`). Двухфазная запись `prepare → commit` доступна только при `IPS_ENABLE_WRITE=true` и явном подтверждении пользователя; массовые и транзакционные операции по-прежнему делайте скриптами C# в IPS
+- Права определяются сервисным аккаунтом и его ролью (`IPS_ROLE_TECHNO_ID` / `IPS_ROLE_PROG_ID`, переключение через `ips_set_role`)
+- Кэш имён метаданных (`metadata_cache.db`) лениво наполняется из IPS Web API по ключу `base_url` (сброс — `ips_clear_metadata_cache`)
+- Если IPS Web API недоступен — отвечайте по `manuals/`, не выдумывая данные
 - `/ips-technologist` безусловно работает только на чтение и не выполняет write-операции даже после подтверждения
-- `/ips-workflow` соблюдает действующее ограничение на чтение: локальная XML-правка и MCP-preview не означают сохранение в IPS. `readOnly` из карточки не меняют как обычный атрибут.
+- `/ips-workflow` соблюдает режим доступа: локальная XML-правка и MCP-preview не означают сохранение в IPS. `readOnly` из карточки не меняют как обычный атрибут.
 
 ## Gotchas
 

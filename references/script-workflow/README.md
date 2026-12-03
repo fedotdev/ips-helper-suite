@@ -1,7 +1,7 @@
 # Разработка скриптов Workflow (действие «Сценарий») в IPS 9.x
 
 Практические выводы из разработки скрипта создания **поручения на разработку ТД**
-(`D:\IPS\Scripts\СозданиеПорученияТД.cs`). Область применимости: скрипты действия
+(локальный скрипт `СозданиеПорученияТД.cs`). Область применимости: скрипты действия
 «Сценарий», которые создают объекты, связи и/или запускают процессы, особенно
 объекты **канцелярского документооборота** (поручения).
 
@@ -89,29 +89,13 @@ Intermech.Office.Server.DBResolution.Run()
 
 ## 4. Метаданные: как быстро получить id / GUID / допустимые значения
 
-### 4.1 `gloss.db` — оффлайн-выгрузка
-Путь: `D:\IPS\IPS-MCP\gloss\generated\gloss.db` (SQLite). Таблицы:
-`object_types`, `attribute_types`, `relation_types`, `metadata`, `object_type_attributes`
-(пустая), `relation_applicability`, `validation_errors`.
+### 4.1 Метаданные — только через MCP (`gloss.db` удалён)
+Оффлайн-выгрузка `gloss.db` (`D:\IPS\IPS-MCP\gloss\generated\gloss.db`) удалена из
+IPS-MCP в v0.2.0 и больше не поддерживается. ID/GUID/имена типов объектов, атрибутов
+и связей читайте только через инструменты MCP (раздел 4.2) — там же допустимые
+значения (`possibleValues`).
 
-Что можно взять: `id`, `name`, `guid`, `data_type`, `size_type`, комментарии.
-Чего **нет**: списка допустимых значений («из списка» — только текст-описание),
-состава атрибутов типа (таблица пуста).
-
-Читать через Python `sqlite3`, результат писать в файл **UTF-8** и читать его:
-консоль PowerShell в cp1251 искажает русские имена.
-
-```python
-import sqlite3, json
-c = sqlite3.connect(r"D:\IPS\IPS-MCP\gloss\generated\gloss.db")
-cur = c.cursor()
-cur.execute("select id, name, guid from object_types where name like '%оручен%'")
-print(cur.fetchall())
-```
-*Осторожно с курсором:* `PRAGMA table_info(...)` через тот же курсор **сбрасывает**
-результат незавершённого `select` — сначала получайте колонки, потом `execute`.
-
-### 4.2 MCP (`ips` в opencode)
+### 4.2 MCP (`intermech-plm` в opencode)
 - `ips_get_attribute_type(id)` — **единственный** надёжный источник допустимых
   значений: поля `possibleValues` и `possibleValuesDescriptions`. Пример для
   «Исполнение поручения» (17467): `[0,1,2]` = Параллельное / Последовательное /
@@ -237,15 +221,13 @@ print(cur.fetchall())
 
 ## 10. Полезные пути
 
-- Скрипт: `D:\IPS\Scripts\СозданиеПорученияТД.cs`
-- Методанные (оффлайн): `D:\IPS\IPS-MCP\gloss\generated\gloss.db`
-- MCP-сервер IPS: `D:\IPS\IPS-MCP\src\ips_mcp\` (`server.py`, `ips.py`), тесты
-  `D:\IPS\IPS-MCP\tests\test_ips.py`
-- Разборы по Script Pad: `D:\IPS\IPS-MCP\docs\SCRIPT-PAD-NOTES.md`
-- Руководства IPS: `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\`
-  - «Руководство пользователя», п. 14.3 «Создание поручений»
-  - «Руководство администратора», п. 5.6.1–5.6.3 (настройка канцелярии и процессов)
-  - «Руководство программиста» (API: `IDBObjectCollection.Select`, `ConditionStructure` и др.)
+- Скрипт: локальный `СозданиеПорученияТД.cs` (рабочая папка Scripts автора)
+- Методанные: через MCP (`ips_get_object_type` / `ips_get_attribute_type`);
+  оффлайн-выгрузка `gloss.db` удалена из IPS-MCP v0.2.0
+- MCP-сервер IPS: локальный репозиторий `IPS-MCP` (`src/ips_mcp/` — `server.py`, `ips.py`), тесты
+  `tests/test_ips.py`
+- Разборы по Script Pad: `docs/SCRIPT-PAD-NOTES.md` в репозитории IPS-MCP
+- Руководства IPS: `manuals/` (относительно корня сьюта)
 
 ---
 
@@ -264,8 +246,8 @@ print(cur.fetchall())
 1. Найти объект: в шаблоне процесса открыть действие «Сценарий» → его id
    (пример: шаблон `1412434`, сценарий `1412445`).
 2. `ips_get_object(id)` → `objectType`, `caption`, `readOnly`, `lcStep`, `ownerID`.
-3. `ips_get_object_attributes(id)` → взять атрибут `1324`; имя атрибута сверить с
-   `gloss.db` (`attribute_types`), т.к. в выдаче бывает только id.
+3. `ips_get_object_attributes(id)` → взять атрибут `1324`; имя атрибута сверить через
+   `ips_get_attribute_type` (MCP), т.к. в выдаче бывает только id.
 4. Правка — только парой preview → commit:
    `ips_prepare_update_attribute(id, 1324, "<новый текст>")` → проверить diff →
    `ips_commit_update_attribute(request_id)`.
@@ -313,7 +295,7 @@ print(cur.fetchall())
 отдельного процесса:
 
 ```python
-import sys; sys.path.insert(0, r"D:\IPS\IPS-MCP\src")
+import sys; sys.path.insert(0, r"<путь к IPS-MCP>\src")
 from ips_mcp import ips
 client = ips.IpsClient(base, login, password, role_id=role)
 obj   = client.request("GET", f"/core/api/objects/{oid}").get("entity")

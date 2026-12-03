@@ -14,22 +14,25 @@ ips-helper-suite/
 ├── references/       # Проверенные переписки, примеры ответов
 │   ├── from-perplexity/  # Разборы из Perplexity (хорошие/плохие кейсы помощи)
 │   ├── script-workflow/ # Анализы бесед по разработке (README.md — скрипты Workflow)
-│   ├── from-helpdesk/    # Q&A техподдержки ИНТЕРМЕХ по заявкам RE-XXXXX + README-индекс
-│   └── Zimbra.mhtml      # Исходник выгрузки from-helpdesk (там же скриншоты)
+│   └── from-helpdesk/    # Q&A техподдержки ИНТЕРМЕХ по заявкам RE-XXXXX + README-индекс
+│       # (исходник Zimbra.mhtml не включён в сьют)
 ├── skills/
 │   ├── ips-system-helper/   # Помощник по интерфейсу
 │   ├── ips-programmer/      # Программист
-│   └── ips-technologist/    # Технолог
-└── shared/           # Этот файл
+│   ├── ips-technologist/    # Технолог
+│   └── ips-workflow/        # Бизнес-процессы и локальный IWF/XML
+├── recipes/          # Read-only JS-рецепты для OpenCode Code Mode (execute)
+└── shared/           # Этот файл и общие правила MCP
 ```
 
 ## Использование
 
-Корень ресурсов (абсолютный, не зависит от места установки): `D:\parsing\IPS-Durdom-5\ips-helper-suite-5`.
+Все пути задаются относительно корня установленного сьюта:
 
-- **manuals/** — основной источник информации. Содержит все руководства IPS и транскрипты видеоуроков (`lessons\`, GMT*.txt, индекс — `lessons\README.md`); путь `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\`.
-- **references/** — проверенные примеры прошлых переписок. Используйте как ориентир для формата и содержания ответов; путь `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\references\`. Подпапки: `from-perplexity\` (разборы Perplexity), `script-workflow\` (разработка под задачи IPS), `from-helpdesk\` (Q&A техподдержки по заявкам RE-XXXXX, индекс — `README.md`; скриншоты — только в `Zimbra.mhtml`).
-- Общие правила MCP: `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\shared\mcp.md`.
+- **manuals/** — основной источник информации (карта разделов: `manuals/INDEX.md`).
+- **references/** — проверенные примеры и разборы (карта: `references/INDEX.md`; скриншоты helpdesk в сьют не включены — исходник `Zimbra.mhtml` остался у владельца переписки, из grep исключён через `.rgignore`).
+- **recipes/** — переиспользуемые JS-рецепты для Code Mode (`recipes/README.md`).
+- **shared/mcp.md** — единый источник правил и контракта IPS-MCP v0.2/v0.3.
 
 ## Проверочный чек-лист
 

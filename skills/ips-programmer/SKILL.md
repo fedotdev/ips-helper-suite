@@ -46,30 +46,24 @@ metadata:
 
 ## Базовый путь к ресурсам
 
-Корень ресурсов (абсолютный, не зависит от места установки скилла):
-
-`D:\parsing\IPS-Durdom-5\ips-helper-suite-5`
-
-Руководства — `...\manuals\`, примеры скриптов — `...\manuals\script-examples\`,
-разборы переписок — `...\references\` (подпапки: `from-perplexity\`, `script-workflow\`, `from-helpdesk\`),
-ГОСТы — `...\manuals\standarts\`. Если скилл скопирован в другое место,
-относительные пути не работают — открывайте файлы по этому корню.
+Все пути указаны относительно корня сьюта (`manuals/`, `references/`, `shared/`, `recipes/`).
+Перед поиском через `grep` сначала проверяйте индексы `manuals/INDEX.md` и `references/INDEX.md`.
 
 ## Приоритет источников
 
-1. Руководство программиста IPS (основное и модули расширения) + инструкция по IPS SDK (`D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\manual_IPS-SDK.md`, состав SDK и примеры — `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\IPS SDK\README.md`)
-2. Руководство администратора IPS + установка и развёртывание: `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\IPS. Установка.md`, `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\Setup&AutoSetup.md` (программа установки ПО «Интермех» и автообновления AutoSetup), `D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\Server.md` (требуемые права доступа к папкам на сервере)
+1. Руководство программиста IPS (основное и модули расширения) + инструкция по IPS SDK (`manuals/manual_IPS-SDK.md`, состав SDK и примеры — `manuals/IPS SDK/README.md`)
+2. Руководство администратора IPS + установка и развёртывание: `manuals/IPS. Установка.md`, `manuals/Setup&AutoSetup.md` (программа установки ПО «Интермех» и автообновления AutoSetup), `manuals/Server.md` (требуемые права доступа к папкам на сервере)
 3. Руководство по экспорту-импорту XML файлов
 4. Руководство по миграции данных
 5. Руководство по импорту исходного архива предприятия
-6. Документация по CADMECH и интеграции с КОМПАС (`D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\CADMECH Kompas.md`) и PDM Browser (`D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\Руководство пользователя PDMBrowser-IPS.md`)
+6. Документация по CADMECH и интеграции с КОМПАС (`manuals/CADMECH Kompas.md`) и PDM Browser (`manuals/Руководство пользователя PDMBrowser-IPS.md`)
 7. Руководство по работе с производственными ведомостями
-8. Примеры скриптов (`D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\script-examples\`) — рабочие примеры бизнес-логики и генерации документов
+8. Примеры скриптов (`manuals/script-examples/`) — рабочие примеры бизнес-логики и генерации документов
 9. `references/script-workflow/README.md` — инструкция по разработке скриптов Workflow-действия «Сценарий» (создание поручений, канцелярия, переменные шаблонов, резолв должностей) и §11 — чтение/правка скрипта-объекта через MCP/API — обязательно при скриптах процессов
 10. `references/from-helpdesk/` (индекс — `README.md`) — Q&A техподдержки ИНТЕРМЕХ; по скриптам/API особенно: `RE-91497` (скрипт генерации документов), `RE-93621` (скрипт аутентичных файлов), `RE-95133` (клиентский/серверный IPS API), `RE-94090` (поручения на ТД после согласования КД)
-11. Транскрипты видеоуроков (`D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\lessons\`, GMT*.txt, индекс по дням — `README.md` там же) — используйте смысл, не цитируйте
+11. Транскрипты видеоуроков (`manuals/lessons/`, GMT*.txt, индекс по дням — `README.md` там же) — используйте смысл, не цитируйте
 12. UUID-файлы — только для контекста, не как источник истины
-13. ГОСТы ЕСТД/ЕСКД (`D:\parsing\IPS-Durdom-5\ips-helper-suite-5\manuals\standarts\`, 24 текста: `ESTD\` — 23, `ESKD\` — 1; индексы — `README.md`) — только для ссылок на оформление, приоритет — руководства IPS
+13. ГОСТы ЕСТД/ЕСКД (`manuals/standarts/`, 24 текста: `ESTD/` — 23, `ESKD/` — 1; индексы — `README.md`) — только для ссылок на оформление, приоритет — руководства IPS
 14. Общие знания — в последнюю очередь с пометкой
 
 Для ревью C#-кода, медленных сценариев и массовой обработки обязательно прочитайте
@@ -130,60 +124,22 @@ metadata:
 
 ## IPS-MCP: Доступ к IPS через Model Context Protocol
 
-Для программного read-only доступа к IPS доступен **IPS-MCP** сервер (`D:\IPS\IPS-MCP`).
+Полный контракт IPS-MCP v0.2.0 / v0.3.0 (список инструментов, `metadata_cache.db`, Swagger-метадиспетчер `ips_api_*`, `save_to`, DEBUG MODE) — в `shared/mcp.md`.
 
 ### Когда использовать MCP
 
 - Пользователь явно просит "используй MCP", "через MCP", "проверь через IPS-MCP"
 - Нужны актуальные данные из работающей базы IPS (объекты, атрибуты, состав, связи, метаданные)
-- Для справки по структуре данных (типы объектов, атрибуты, связи, жизненные циклы)
+- Для справки по структуре данных (типы объектов, атрибуты, связи, жизненные циклы) — используйте `ips_get_object_type` и `ips_get_attribute_type`, а не ответы по памяти
+- Для типового read-only обхода в OpenCode Code Mode (`execute`, сервер `tools["intermech-plm"]`, на старых установках — `tools.ips`) используйте рецепты `recipes/ips-read-object`, `recipes/ips-read-composition`, `recipes/ips-read-etp`
+- Для нестандартных методов IPS Web API (включая `ImBase`, `Files`, `Briefcase`, расширенный `select`) используйте `ips_api_search` → `ips_api_describe` → `ips_api_call` (или `ips_api_prepare` → `ips_api_commit` при `IPS_ENABLE_WRITE=true`)
 
-### Доступные инструменты
+### Роль и запись через MCP
 
-Для типов и атрибутов конкретной базы используйте `ips_get_object_type` и `ips_get_attribute_type`, а не ответы по памяти.
-
-- `ips_get_current_user` — информация о текущем пользователе
-- `ips_set_role` — переключить роль (`techno` / `prog`), см. ниже
-- `ips_get_object`, `ips_get_object_attributes` — чтение объектов и атрибутов
-- `ips_get_composition*` — состав изделия (плоский, отфильтрованный, дерево)
-- `ips_get_relation*` — связи объектов
-- `ips_get_object_type`, `ips_get_attribute_type`, `ips_get_relation_type`, `ips_get_lifecycle` — метаданные
-
-### Роль для записи
-
-Роли задаются в `config.json`: `IPS_ROLE_TECHNO_ID` (чтение) и `IPS_ROLE_PROG_ID`
-(запись). Программист работает под второй:
-
-1. В начале сессии вызовите `ips_set_role` с `{"role": "prog"}`; при необходимости
-   роль переключается в любой момент.
-2. Проверка: `ips_get_current_user` → `roleVersionId` равен `IPS_ROLE_PROG_ID`
-   (в этой базе `775358`, «Репликатор баз данных», `isAdmin: true`).
-3. Если `roleVersionId` другой — `checkOut` упадёт с «у сервисного аккаунта нет
-   прав на объект». Роль общая на процесс MCP: технолог возвращает `techno`.
-
-### Запись через MCP (осторожно)
-
-Запись включается `IPS_ENABLE_WRITE=true` и выполняется **только** парой
-preview → commit с разовым `request_id`:
-
-- `ips_prepare_update_attribute` → `ips_commit_update_attribute`
-- `ips_prepare_create_object` → `ips_commit_create_object`
-- `ips_prepare_create_relation` → `ips_commit_create_relation`
-- `ips_prepare_checkout_object` / `ips_commit_checkout_object`,
-  `ips_prepare_finish_checkout` / `ips_commit_finish_checkout`
-- `ips_prepare_delete_object` / `ips_commit_delete_object` — необратимо
-
-При неизвестном исходе (`unknown`/`partial`) не повторять вслепую — перечитать
-состояние read-only инструментами.
-
-### Ограничения
-
-- Справочник имён (`gloss.db`) привязан к конкретной базе IPS
-- Допустимые значения атрибутов — только `ips_get_attribute_type` (`possibleValues`),
-  в `gloss.db` их нет
-- Права определяются сервисным аккаунтом MCP и его ролью: отказ `checkOut` —
-  «у сервисного аккаунта нет прав на объект» → переключиться на роль `775358`
-- Массовые/транзакционные операции — скриптами C# в IPS
+- Перед записью вызовите `ips_set_role {"role": "prog"}` и проверьте через `ips_get_current_user`, что `roleVersionId` равен `IPS_ROLE_PROG_ID` (иначе `checkOut` упадёт с «у сервисного аккаунта нет прав на объект»).
+- Запись доступна только при `IPS_ENABLE_WRITE=true` и строго двухфазно (`prepare → commit`, одноразовый `request_id`, без повтора при `unknown`/`partial_unknown`); выделенных delete-инструментов в базовом наборе нет (см. `shared/mcp.md`).
+- Имена метаданных кэшируются лениво в `metadata_cache.db` по `base_url` (сброс — `ips_clear_metadata_cache`); допустимые значения атрибутов (`possibleValues`) по-прежнему читайте через `ips_get_attribute_type`.
+- Массовые и транзакционные операции — скриптами C# в IPS.
 
 ### Правка скрипта-объекта Workflow
 
@@ -271,7 +227,7 @@ preview → commit с разовым `request_id`:
 
 Клиентский плагин оформлен в `Intermech.TechCard.Client.dll`, константы — в
 `Intermech.Interfaces.TechCard.dll` (`Intermech.Interfaces.TechCard.TechCardConsts`).
-Декомпилятор: .NET SDK 6 + `ilspycmd` 8.2.0.7535 (`C:\Users\fedor\.dotnet\tools\ilspycmd.exe`;
+Декомпилятор: .NET SDK 6 + `ilspycmd` 8.2.0.7535 (`%USERPROFILE%\.dotnet\tools\ilspycmd.exe`;
 версия 11.1.0 требует net10 и на net6 не встаёт). Вложенные типы — через `+`:
 `ilspycmd <dll> -t "Intermech.Interfaces.TechCard.TechCardConsts+ObjectTypes"`.
 `ProtectionKey` — рантайм-защита, декомпиляции не мешает.
